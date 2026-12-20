@@ -31,6 +31,8 @@ window.I18N = {
     today_title: 'Today',
     goalTitle: 'Daily goal',
     goalLine: '{n} of {goal} qada today',
+    ofGoal: 'of {goal} today',
+    qadaToday: 'qada today',
     goalChange: 'Change goal',
     goalOff: 'Set a daily goal to see your progress here.',
     goalMet: 'Alhamdulillah, today\u2019s goal is done. May Allah accept it.',
@@ -190,6 +192,8 @@ window.I18N = {
 
     today_title: '\u0622\u062c',
     goalTitle: '\u0631\u0648\u0632\u0627\u0646\u06c1 \u06c1\u062f\u0641',
+    ofGoal: '{goal} \u0645\u06cc\u06ba \u0633\u06d2',
+    qadaToday: '\u0622\u062c \u06a9\u06cc \u0642\u0636\u0627',
     goalLine: '\u0622\u062c \u0642\u0636\u0627: \u2066{n} / {goal}\u2069',
     goalChange: '\u06c1\u062f\u0641 \u0628\u062f\u0644\u06cc\u06ba',
     goalOff: '\u067e\u06cc\u0634 \u0631\u0641\u062a \u062f\u06cc\u06a9\u06be\u0646\u06d2 \u06a9\u06d2 \u0644\u06cc\u06d2 \u0631\u0648\u0632\u0627\u0646\u06c1 \u06c1\u062f\u0641 \u0645\u0642\u0631\u0631 \u06a9\u0631\u06cc\u06ba\u06d4',

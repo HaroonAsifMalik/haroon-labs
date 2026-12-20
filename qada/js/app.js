@@ -154,7 +154,7 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       var dark = th === 'dark' || (th === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      meta.setAttribute('content', dark ? '#0f1714' : '#f6f4ee');
+      meta.setAttribute('content', dark ? '#090d27' : '#eef1f8');
     }
   }
 
@@ -199,6 +199,46 @@
   }
   function bar(pct, thin) {
     return h('div', { class: 'bar' + (thin ? ' thin' : ''), role: 'presentation' }, h('i', { style: 'width:' + Math.max(0, Math.min(100, pct)) + '%' }));
+  }
+
+
+  /* ---------- sky ring helpers ---------- */
+  var NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs) { var e = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
+  function polar(r, deg) { var a = (deg - 90) * Math.PI / 180; return [100 + r * Math.cos(a), 100 + r * Math.sin(a)]; }
+  function arcD(r, a0, a1) {
+    var s = polar(r, a0), e = polar(r, a1);
+    return 'M' + s[0].toFixed(2) + ' ' + s[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + ((a1 - a0) > 180 ? 1 : 0) + ' 1 ' + e[0].toFixed(2) + ' ' + e[1].toFixed(2);
+  }
+  function goalRing(pct, color) {
+    var svg = svgEl('svg', { viewBox: '0 0 200 200', 'aria-hidden': 'true' });
+    var C = 2 * Math.PI * 88;
+    svg.appendChild(svgEl('circle', { cx: 100, cy: 100, r: 88, class: 'ring-track' }));
+    svg.appendChild(svgEl('circle', { cx: 100, cy: 100, r: 88, class: 'ring-fill', transform: 'rotate(-90 100 100)',
+      style: 'stroke:' + color, 'stroke-dasharray': C.toFixed(2), 'stroke-dashoffset': (C * (1 - Math.max(0, Math.min(100, pct)) / 100)).toFixed(2) }));
+    return svg;
+  }
+  // One arc per prayer, filled in that prayer's sky colour.
+  function sixRing(per) {
+    var svg = svgEl('svg', { viewBox: '0 0 200 200', 'aria-hidden': 'true' });
+    PRAYERS.forEach(function (p, i) {
+      var a0 = i * 60 + 5, a1 = (i + 1) * 60 - 5;
+      svg.appendChild(svgEl('path', { d: arcD(90, a0, a1), class: 'ring-track' }));
+      var pct = per[p].pct;
+      if (pct > 0) {
+        var end = a0 + (a1 - a0) * Math.max(pct, 2.5) / 100;
+        svg.appendChild(svgEl('path', { d: arcD(90, a0, Math.min(end, a1)), class: 'ring-fill', style: 'stroke:var(--s-' + p + ')' }));
+      }
+    });
+    return svg;
+  }
+  function checkIcon() {
+    var s = svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+    s.appendChild(svgEl('path', { d: 'M5 12.5l4.5 4.5L19 7.5' }));
+    return s;
+  }
+  function legend() {
+    return h('div', { class: 'legend', 'aria-hidden': 'true' }, PRAYERS.map(function (p) { return h('span', { class: 'p-' + p }, h('i'), pname(p)); }));
   }
 
   /* ======================= SETUP ======================= */
@@ -259,8 +299,7 @@
 
     var langRow = langSwitch();
     var screen = h('div', { class: 'screen setup' },
-      h('div', { class: 'row between' }, header(t('setupTitle')), langRow),
-      h('p', { class: 'muted', text: t('setupIntro') }),
+      h('section', { class: 'hero' }, h('div', { class: 'row between' }, h('h1', { text: t('setupTitle') }), langRow), h('p', { text: t('setupIntro') })),
       h('section', { class: 'card stack' },
         numField('f-baligh', t('baligh'), t('balighHint'), 'baligh', {}),
         numField('f-age', t('age'), null, 'age', {}),
@@ -292,7 +331,7 @@
       var di = h('input', { type: 'number', inputmode: 'numeric', min: (minDone && minDone[p]) || 0, step: 1, value: done[p], 'aria-label': pname(p) + ' ' + t('edDone'),
         oninput: function () { onChange(p, 'done', di.value === '' ? 0 : Number(di.value)); } });
       store[p] = { total: ti, done: di };
-      tbl.appendChild(h('strong', { text: pname(p) }));
+      tbl.appendChild(h('strong', { class: 'p-' + p, text: pname(p) }));
       tbl.appendChild(ti);
       tbl.appendChild(di);
     });
@@ -304,44 +343,41 @@
     var now = new Date(), today = L.ymd(now);
     var sum = L.summary(state);
     var gs = L.goalStatus(state, today, now.getHours());
-    var dateStr = new Intl.DateTimeFormat(loc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+    var dateStr = new Intl.DateTimeFormat(loc(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
 
-    // goal card
-    var goalCard = h('section', { class: 'card', 'aria-labelledby': 'h-goal' }, h('h2', { id: 'h-goal', text: t('goalTitle') }));
-    if (gs.state === 'complete') {
-      goalCard.appendChild(h('div', { class: 'msg', text: t('allDone') }));
-    } else if (gs.state === 'off') {
-      goalCard.appendChild(h('p', { class: 'muted', text: t('goalOff') }));
-      goalCard.appendChild(h('button', { class: 'btn small', type: 'button', text: t('goalChange'), onclick: goalDialog }));
-    } else {
-      goalCard.appendChild(h('div', { class: 'row between' },
-        h('div', { class: 'stat num', text: t('goalLine', { n: fmt(gs.done), goal: fmt(gs.goal) }) }),
-        h('button', { class: 'btn small', type: 'button', text: t('goalChange'), onclick: goalDialog })));
-      goalCard.appendChild(h('div', { style: 'margin-top:10px' }, bar(gs.goal ? gs.done / gs.goal * 100 : 0)));
-      var m = gs.state === 'met' ? t('goalMet') : gs.state === 'behind' ? t('goalBehind', { n: fmt(gs.left) }) : t('goalOnTrack');
-      goalCard.appendChild(h('div', { class: 'msg', text: m }));
-    }
+    // hero: today's goal ring
+    var hasGoal = gs.goal > 0 && gs.state !== 'complete';
+    var pct = hasGoal ? Math.min(100, gs.done / gs.goal * 100) : (gs.state === 'complete' ? 100 : 0);
+    var msg = gs.state === 'complete' ? t('allDone') : gs.state === 'off' ? t('goalOff') : gs.state === 'met' ? t('goalMet') : gs.state === 'behind' ? t('goalBehind', { n: fmt(gs.left) }) : t('goalOnTrack');
+    var hero = h('section', { class: 'hero', 'aria-labelledby': 'h-goal' },
+      h('h2', { id: 'h-goal', text: t('goalTitle') }),
+      h('div', { class: 'ringbox', role: 'img', 'aria-label': hasGoal ? t('goalLine', { n: fmt(gs.done), goal: fmt(gs.goal) }) : t('qadaToday', {}) + ': ' + fmt(gs.done) },
+        goalRing(pct, gs.state === 'met' || gs.state === 'complete' ? '#46d1ab' : 'var(--hero-gold)'),
+        h('div', { class: 'ringcenter' }, h('div', { class: 'ringnum num', text: fmt(gs.done) }),
+          h('div', { class: 'ringsub', text: hasGoal ? t('ofGoal', { goal: fmt(gs.goal) }) : t('qadaToday') }))),
+      h('p', { class: 'note', text: msg }),
+      h('div', { class: 'row' }, h('button', { class: 'btn ghost small', type: 'button', text: t('goalChange'), onclick: goalDialog })));
 
-    // current prayers
+    // current prayers as six sky stones
     var ticks = L.currentTicks(state, today);
     var tickCount = ticks.filter(Boolean).length;
-    var curCard = h('section', { class: 'card', 'aria-labelledby': 'h-cur' },
-      h('div', { class: 'row between' }, h('h2', { id: 'h-cur', text: t('currentTitle') }), h('span', { class: 'muted num', text: t('currentCount', { n: fmt(tickCount) }) })),
-      h('p', { class: 'hint', text: t('currentHint') }));
+    var grid = h('div', { class: 'sky' });
     PRAYERS.forEach(function (p, i) {
       var cb = h('input', { type: 'checkbox', checked: ticks[i], 'data-fid': 'tick-' + p,
         onchange: function () { L.toggleCurrent(state, L.ymd(new Date()), p); save(); render(); } });
       var sub = p === 'witr' ? t('witrNote') : t('rakah', { n: L.RAKAHS[p] });
-      curCard.appendChild(h('label', { class: 'tick' + (ticks[i] ? ' on' : '') }, cb,
-        h('span', null, h('div', { class: 'tname', text: pname(p) }), h('div', { class: 'tsub', text: sub }))));
+      grid.appendChild(h('label', { class: 'stone p-' + p + (ticks[i] ? ' on' : '') }, cb,
+        h('span', { class: 'orb' }, checkIcon()), h('span', { class: 'tname', text: pname(p) }), h('span', { class: 'tsub', text: sub })));
     });
+    var curCard = h('section', { class: 'card', 'aria-labelledby': 'h-cur' },
+      h('div', { class: 'row between' }, h('h2', { id: 'h-cur', text: t('currentTitle') }), h('span', { class: 'muted num', text: t('currentCount', { n: fmt(tickCount) }) })),
+      h('p', { class: 'hint', text: t('currentHint') }), grid);
 
-    // qada
+    // qada tiles
     var last = state.undo[state.undo.length - 1];
     var undoBtn = h('button', { class: 'btn small', type: 'button', disabled: !last, 'data-fid': 'undo', onclick: doUndo,
       text: last ? t('undoLast') + ' (\u2066' + (last.n > 0 ? '+1' : '\u22121') + '\u2069 ' + pname(last.p) + ')' : t('undoLast') });
-    var qCard = h('section', { class: 'card', 'aria-labelledby': 'h-qada' },
-      h('div', { class: 'row between' }, h('h2', { id: 'h-qada', text: t('qadaTitle') }), undoBtn));
+    var list = h('div', { class: 'qlist' });
     PRAYERS.forEach(function (p) {
       var per = sum.per[p];
       var todayCount = (state.days[today] || [0, 0, 0, 0, 0, 0])[PRAYERS.indexOf(p)];
@@ -351,15 +387,18 @@
         text: per.remaining === 0 ? (per.total > 0 ? '\u2713' : '\u2013') : t('plus1'), onclick: function () { doLog(p, 1); } });
       var minus = h('button', { class: 'btn-minus', type: 'button', 'data-fid': 'minus-' + p, disabled: todayCount <= 0,
         'aria-label': t('minusLabel', { p: pname(p) }), text: t('minus1'), onclick: function () { doLog(p, -1); } });
-      qCard.appendChild(h('div', { class: 'qitem' },
-        h('div', null,
+      list.appendChild(h('div', { class: 'qtile p-' + p },
+        h('div', { class: 'qinfo' },
           h('div', { class: 'qname', text: pname(p) }),
           h('div', { class: 'qleft num', text: finished ? t('prayerDone') : t('left', { n: fmt(per.remaining) }) }),
-          todayCount > 0 ? h('div', { class: 'qtoday num', text: t('todayN', { n: fmt(todayCount) }) }) : null),
+          todayCount > 0 ? h('div', { class: 'qtoday num', text: t('todayN', { n: fmt(todayCount) }) }) : null,
+          bar(per.pct, true)),
         h('div', { class: 'qact' }, minus, plus)));
     });
+    var qCard = h('section', { class: 'card', 'aria-labelledby': 'h-qada' },
+      h('div', { class: 'row between' }, h('h2', { id: 'h-qada', text: t('qadaTitle') }), undoBtn), list);
 
-    return h('div', { class: 'screen' }, header(t('today_title'), dateStr), goalCard, curCard, qCard);
+    return h('div', { class: 'screen' }, header(t('today_title'), dateStr), hero, curCard, qCard);
   }
 
   function doLog(p, delta) {
@@ -415,14 +454,16 @@
     var pace = L.avgPace(state, today);
     var est = sum.complete ? { done: true } : L.finishEstimate(sum.remaining, pace, today);
     var pctTxt = L.fmtPct(sum.pct, sum.complete);
+    var remTxt = fmt(sum.remaining);
 
-    var main = h('section', { class: 'card', 'aria-labelledby': 'h-rem' },
-      h('div', { class: 'muted', id: 'h-rem', text: t('remaining') }),
-      h('div', { class: 'big num', text: fmt(sum.remaining) }),
-      h('div', { style: 'margin:12px 0 6px' }, bar(sum.pct)),
-      h('div', { class: 'row between' },
-        h('strong', { class: 'num', text: t('percentDone', { n: pctTxt }) }),
-        h('span', { class: 'muted num', text: t('completed') + ': ' + fmt(sum.done) + ' ' + t('ofTotal', { n: fmt(sum.total) }) })));
+    var main = h('section', { class: 'hero', 'aria-labelledby': 'h-rem' },
+      h('h2', { id: 'h-rem', text: t('remaining') }),
+      h('div', { class: 'ringbox', role: 'img', 'aria-label': t('remaining') + ': ' + remTxt + ', ' + t('percentDone', { n: pctTxt }) },
+        sixRing(sum.per),
+        h('div', { class: 'ringcenter' }, h('div', { class: 'ringnum num', style: remTxt.length > 6 ? 'font-size:2.3rem' : (remTxt.length > 4 ? 'font-size:2.7rem' : null), text: remTxt }),
+          h('div', { class: 'ringsub num', text: t('percentDone', { n: pctTxt }) }))),
+      legend(),
+      h('p', { class: 'note num', style: 'margin-top:12px', text: t('completed') + ': ' + fmt(sum.done) + ' ' + t('ofTotal', { n: fmt(sum.total) }) }));
 
     var stats = h('div', { class: 'grid2' },
       h('section', { class: 'card' }, h('div', { class: 'muted', text: t('streak') }),
@@ -435,20 +476,22 @@
       h('div', { class: 'stat', text: estimateText(est) || t('finishNone') }));
 
     var per = h('section', { class: 'card', 'aria-labelledby': 'h-per' }, h('h2', { id: 'h-per', text: t('perPrayer') }));
+    var plist = h('div', { class: 'plist' });
     PRAYERS.forEach(function (p) {
       var r = sum.per[p];
-      per.appendChild(h('div', { class: 'logrow' },
+      plist.appendChild(h('div', { class: 'prow p-' + p },
         h('div', { class: 'row between' }, h('strong', { text: pname(p) }), h('span', { class: 'num muted', text: t('ofN', { r: fmt(r.remaining), t: fmt(r.total) }) })),
-        h('div', { style: 'margin-top:6px' }, bar(r.pct, true))));
+        bar(r.pct, true)));
     });
+    per.appendChild(plist);
 
     var gf = h('section', { class: 'card', 'aria-labelledby': 'h-gf' }, h('h2', { id: 'h-gf', text: t('goalFinishTitle') }));
     var goalEst = state.goal > 0 ? (sum.complete ? { done: true } : L.finishEstimate(sum.remaining, state.goal, today)) : null;
-    gf.appendChild(h('div', { class: 'logrow' }, h('div', { class: 'muted', text: t('atGoal', { n: fmt(state.goal) }) }),
+    gf.appendChild(h('div', { class: 'scen' }, h('div', { class: 'muted', text: t('atGoal', { n: fmt(state.goal) }) }),
       h('strong', { text: estimateText(goalEst) || t('goalFinishNone') })));
-    L.scenarios(state, today).forEach(function (s) {
-      gf.appendChild(h('div', { class: 'logrow' }, h('div', { class: 'muted', text: t('atWorth', { k: fmt(s.k), n: fmt(s.perDay) }) }),
-        h('strong', { text: estimateText(s.est) || '\u2013' })));
+    L.scenarios(state, today).forEach(function (sc) {
+      gf.appendChild(h('div', { class: 'scen' }, h('div', { class: 'muted', text: t('atWorth', { k: fmt(sc.k), n: fmt(sc.perDay) }) }),
+        h('strong', { text: estimateText(sc.est) || '\u2013' })));
     });
     gf.appendChild(h('p', { class: 'hint', text: t('worthNote') }));
     gf.appendChild(h('div', { class: 'row', style: 'gap:10px;flex-wrap:wrap' },
@@ -497,13 +540,14 @@
 
     var chart = h('div', { class: 'chart', role: 'img', 'aria-label': t('chartLabel', { range: range }) + ': ' + wk.map(function (d) { return fmtDate(d.date, { weekday: 'long' }) + ' ' + d.total; }).join(', ') });
     if (state.goal > 0) {
-      var gl = h('div', { class: 'goalline', style: 'bottom:' + (22 + state.goal / max * 130) + 'px' }, h('span', { text: t('goalLineLabel') + ' ' + fmt(state.goal) }));
+      var gl = h('div', { class: 'goalline', style: 'bottom:' + (28 + state.goal / max * 130) + 'px' }, h('span', { text: t('goalLineLabel') + ' ' + fmt(state.goal) }));
       chart.appendChild(gl);
     }
     wk.forEach(function (d) {
+      var segs = PRAYERS.map(function (p, i) { return d.per[i] > 0 ? h('i', { class: 'p-' + p, style: 'height:' + (d.per[i] / d.total * 100) + '%' }) : null; });
       chart.appendChild(h('div', { class: 'col', 'aria-hidden': 'true' },
         h('div', { class: 'val num', text: d.total ? fmt(d.total) : '' }),
-        h('div', { class: 'bar-v' + (d.total ? '' : ' zero'), style: 'height:' + (d.total ? Math.max(4, d.total / max * 130) : 3) + 'px' }),
+        h('div', { class: 'stack-v', style: 'height:' + (d.total ? Math.max(8, d.total / max * 130) : 4) + 'px' }, segs),
         h('div', { class: 'lbl', text: fmtDate(d.date, { weekday: 'short' }) })));
     });
 
@@ -530,7 +574,7 @@
       var total = arr.reduce(function (a, b) { return a + b; }, 0);
       var cur = L.currentTicks(state, k).filter(Boolean).length;
       var chips = h('div', null);
-      PRAYERS.forEach(function (p, i) { if (arr[i] > 0) chips.appendChild(h('span', { class: 'chip num', text: pname(p) + ' ' + fmt(arr[i]) })); });
+      PRAYERS.forEach(function (p, i) { if (arr[i] > 0) chips.appendChild(h('span', { class: 'chip num p-' + p, text: pname(p) + ' ' + fmt(arr[i]) })); });
       logCard.appendChild(h('div', { class: 'logrow' },
         h('div', { class: 'row between' }, h('strong', { text: fmtDate(k, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) }),
           h('span', { class: 'num', text: t('qadaTotal', { n: fmt(total) }) })),

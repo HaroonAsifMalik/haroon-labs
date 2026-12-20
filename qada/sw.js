@@ -1,8 +1,8 @@
 /* Offline support. Bump CACHE when you change app files so phones pick up the update. */
-var CACHE = 'qada-v1.0.0';
+var CACHE = 'qada-v1.1.0';
 var FILES = [
   './', 'index.html', 'css/styles.css', 'js/logic.js', 'js/i18n.js', 'js/app.js',
-  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
+  'manifest.webmanifest', 'fonts/bricolage-latin-wght.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function (e) {
