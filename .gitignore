@@ -1,0 +1,6 @@
+# Never commit personal data
+qada-backup*.json
+*.backup
+*.qada
+node_modules/
+.DS_Store
