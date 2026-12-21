@@ -13,11 +13,11 @@
     '#labbar{position:fixed;top:0;left:0;right:0;height:var(--labbar);z-index:2147483000;display:flex;align-items:center;gap:6px;padding:0 10px;' +
     'background:#0b0f33;color:#dfe4ff;font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:1px solid rgba(255,255,255,.08);' +
     'overflow-x:auto;scrollbar-width:none;direction:ltr}#labbar::-webkit-scrollbar{display:none}' +
-    '#labbar a{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;color:inherit;text-decoration:none;white-space:nowrap}' +
-    '#labbar a:hover{background:rgba(255,255,255,.1)}#labbar a:focus-visible{outline:2px solid #f0b95a;outline-offset:1px}' +
-    '#labbar a.home{font-weight:800;letter-spacing:-.01em;margin-inline-end:4px}#labbar a.home b{color:#f0b95a}' +
-    '#labbar i{width:8px;height:8px;border-radius:50%;background:var(--c)}' +
-    '#labbar a[aria-current=page]{background:#fff;color:#0b0f33}';
+    '#labbar a{flex:none;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px 0 10px;border-radius:999px;color:#c9d0ff;text-decoration:none;white-space:nowrap;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);transition:transform .15s,background .15s}' +
+    '#labbar a:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}#labbar a:active{transform:scale(.96)}#labbar a:focus-visible{outline:2px solid #f0b95a;outline-offset:2px}' +
+    '#labbar a.home{font-weight:800;color:#fff;margin-inline-end:6px;padding:0 12px 0 8px;background:transparent;border-color:transparent}#labbar a.home b{display:grid;place-content:center;width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,#f0b95a,#ff6f8f);color:#1c1503;font-size:13px}' +
+    '#labbar i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}' +
+    '#labbar a[aria-current=page]{color:#10132e;border-color:transparent;font-weight:800;background:linear-gradient(135deg,var(--c),#fff 190%);box-shadow:0 6px 16px -6px var(--c)}#labbar a[aria-current=page] i{background:#10132e;box-shadow:none}';
   document.head.appendChild(css);
   var bar = document.createElement('nav');
   bar.id = 'labbar';

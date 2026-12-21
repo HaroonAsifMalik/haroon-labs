@@ -279,10 +279,15 @@ h1.title { margin: 14px 0 4px; font-size: 26px; }
 .phead h1 { margin: 0; font-size: 26px; font-weight: 750; letter-spacing: -.02em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .ws-tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; letter-spacing: 0; background: var(--accent-soft); color: var(--accent-text); }
 .ws-tag svg.i { width: 13px; height: 13px; }
-.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin: 10px 0 22px; overflow-x: auto; }
-.tab { display: flex; align-items: center; gap: 7px; padding: 9px 14px; color: var(--muted); text-decoration: none; font-weight: 550; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color .15s; }
-.tab:hover { color: var(--text); }
-.tab.active { color: var(--text); border-color: var(--accent); }
+.tabs { display: flex; gap: 4px; padding: 5px; margin: 14px 0 24px; overflow-x: auto; scrollbar-width: none; width: max-content; max-width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 6px 18px -12px rgba(20,30,90,.35); }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { display: flex; align-items: center; gap: 8px; padding: 9px 16px; color: var(--muted); text-decoration: none; font-weight: 650; border-radius: 13px; white-space: nowrap; transition: color .15s, background .15s, transform .15s; }
+.tab svg { opacity: .75; }
+.tab:hover { color: var(--text); background: var(--surface-2); }
+.tab:active { transform: scale(.97); }
+.tab.active { color: #fff; background: linear-gradient(135deg, var(--accent), #7b5cf0); box-shadow: 0 8px 18px -8px var(--accent); }
+.tab.active svg { opacity: 1; }
+.tab.active .count { background: rgba(255,255,255,.25); color: #fff; }
 .tab .count { font-size: 11.5px; background: var(--surface-3); color: var(--muted); border-radius: 999px; padding: 0 7px; }
 
 /* ---------- Tasks ------------------------------------------------------- */
@@ -523,8 +528,8 @@ h1.title { margin: 14px 0 4px; font-size: 26px; }
   .toolbar .search { max-width: 100%; width: 100%; }
   .toolbar select { flex: 1; }
 
-  .tabs { gap: 0; }
-  .tab { padding: 9px 10px; font-size: 13px; }
+  .tabs { gap: 2px; padding: 4px; width: auto; }
+  .tab { padding: 9px 12px; font-size: 13px; }
 
   .overlay { padding: 0; align-items: flex-end; }
   .modal, .modal.wide, .modal.narrow, .palette { width: 100%; border-radius: var(--r-lg) var(--r-lg) 0 0; max-height: 92vh; overflow-y: auto; }
