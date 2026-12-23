@@ -12,7 +12,11 @@ No personal data is stored in this repository.
 
 
 ## EnvFetch (`/envfetch/`)
-Browser-only build of [EnvFetch](https://github.com/HaroonAsifMalik/envfetch). Data lives in each browser's localStorage (never in this repo). Use Backup/Restore in the sidebar. The Python CLI/server and ClickUp push are not part of this build.
+Simplified browser-only build of [EnvFetch](https://github.com/HaroonAsifMalik/envfetch). Two parts:
+- **Envs:** projects > environments (local, dev, prod...) > groups (db, urls...) > `KEY=value`. Encrypted in the browser with your password (PBKDF2-SHA256, 600k rounds, AES-GCM) and locked after 5 minutes idle. Import the CLI's `projects/*.json` files (envs only; tasks and notes are skipped), paste or copy `.env` text, and download an encrypted backup. There is no password reset.
+- **Tasks:** Office and Personal lists with due dates and reminders. Reminders and the 9am / 1pm / 6pm check-ins only fire while the app is open.
+
+Never commit project files or vault backups: they hold secrets.
 
 ## Nook (`/nook/`)
 A simplified, browser-only version of the Nook reading app. Add EPUB or PDF files, sort them into Reading / Want to read / Finished, and read with paper, sepia or night themes. Your place in each book is saved. Books are stored in the browser's IndexedDB and never uploaded. The 3D library, accounts (Supabase), highlights and notes from the original Next.js app are not part of this build. Reader libraries are vendored in `nook/vendor/` (epub.js 0.3.93, JSZip 3.10.2, pdf.js 6.4.299) with their licenses.

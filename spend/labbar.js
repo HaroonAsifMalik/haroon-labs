@@ -3,7 +3,7 @@
   var APPS = [
     { id: 'qada', name: 'Qada Salah', sub: 'Prayer tracker', href: '/qada/', c1: '#f6c978', c2: '#f0a64a',
       svg: '<path d="M44 8a26 26 0 1 0 12 40A22 22 0 0 1 44 8z" fill="currentColor"/>', vb: '0 0 64 64' },
-    { id: 'envfetch', name: 'EnvFetch', sub: 'Projects and env vars', href: '/envfetch/', c1: '#ff9d6c', c2: '#ff6f6f',
+    { id: 'envfetch', name: 'EnvFetch', sub: 'Envs and tasks', href: '/envfetch/', c1: '#ff9d6c', c2: '#ff6f6f',
       svg: '<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/>', vb: '0 0 24 24' },
     { id: 'nook', name: 'Nook', sub: 'Book shelf and reader', href: '/nook/', c1: '#cfe9c8', c2: '#8fcf9e',
       svg: '<path d="M4 4h4v16H4zM10 3h4v17h-4zM15.5 5.2l3.4-.9 3.6 14.5-3.4.9z" fill="currentColor"/>', vb: '0 0 24 24' },

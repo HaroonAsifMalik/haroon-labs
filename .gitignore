@@ -4,3 +4,5 @@ qada-backup*.json
 *.qada
 node_modules/
 .DS_Store
+envfetch-vault-*.json
+envfetch-backup-*.json
