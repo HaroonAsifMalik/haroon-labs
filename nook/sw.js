@@ -1,5 +1,5 @@
 /* Offline support. Bump CACHE when you change app files so phones pick up the update. */
-var CACHE = 'nook-v1.0.1';
+var CACHE = 'nook-v1.0.2';
 var FILES = [
   './', 'index.html', 'css/styles.css', 'js/logic.js', 'js/app.js', 'labbar.js', 'manifest.webmanifest',
   'vendor/jszip.min.js', 'vendor/epub.min.js', 'vendor/pdf.min.mjs', 'vendor/pdf.worker.min.mjs',

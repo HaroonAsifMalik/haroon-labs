@@ -6,7 +6,11 @@
     { id: 'envfetch', name: 'EnvFetch', sub: 'Projects and env vars', href: '/envfetch/', c1: '#ff9d6c', c2: '#ff6f6f',
       svg: '<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/>', vb: '0 0 24 24' },
     { id: 'nook', name: 'Nook', sub: 'Book shelf and reader', href: '/nook/', c1: '#cfe9c8', c2: '#8fcf9e',
-      svg: '<path d="M4 4h4v16H4zM10 3h4v17h-4zM15.5 5.2l3.4-.9 3.6 14.5-3.4.9z" fill="currentColor"/>', vb: '0 0 24 24' }
+      svg: '<path d="M4 4h4v16H4zM10 3h4v17h-4zM15.5 5.2l3.4-.9 3.6 14.5-3.4.9z" fill="currentColor"/>', vb: '0 0 24 24' },
+    { id: 'spend', name: 'Spend', sub: 'Expenses and udhaar', href: '/spend/', c1: '#9be7f0', c2: '#4cc3d9',
+      svg: '<path d="M3 7a3 3 0 0 1 3-3h12a2 2 0 0 1 2 2v1H6a1 1 0 0 0 0 2h15v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm14 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" fill="currentColor"/>', vb: '0 0 24 24' },
+    { id: 'habits', name: 'Habits', sub: 'Daily habits and streaks', href: '/habits/', c1: '#d2caff', c2: '#a99cff',
+      svg: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.4 14.4L6.2 12l1.6-1.6 2.8 2.8 5.6-5.6 1.6 1.6z" fill="currentColor"/>', vb: '0 0 24 24' }
   ];
   var path = location.pathname;
   var cur = APPS.filter(function (a) { return path.indexOf(a.href) === 0; })[0];
