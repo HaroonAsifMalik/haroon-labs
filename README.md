@@ -4,9 +4,13 @@ A small hub for my personal tools, hosted free on Cloudflare Pages.
 
 - `/` hub page
 - `/qada/` Qada Salah Tracker (offline PWA, English and Urdu). See `qada/README-qada.md`.
+- `/nook/` Nook, a shelf and reader for your own EPUB and PDF files (offline PWA).
 
 No personal data is stored in this repository.
 
 
 ## EnvFetch (`/envfetch/`)
 Browser-only build of [EnvFetch](https://github.com/HaroonAsifMalik/envfetch). Data lives in each browser's localStorage (never in this repo). Use Backup/Restore in the sidebar. The Python CLI/server and ClickUp push are not part of this build.
+
+## Nook (`/nook/`)
+A simplified, browser-only version of the Nook reading app. Add EPUB or PDF files, sort them into Reading / Want to read / Finished, and read with paper, sepia or night themes. Your place in each book is saved. Books are stored in the browser's IndexedDB and never uploaded. The 3D library, accounts (Supabase), highlights and notes from the original Next.js app are not part of this build. Reader libraries are vendored in `nook/vendor/` (epub.js 0.3.93, JSZip 3.10.2, pdf.js 6.4.299) with their licenses.
