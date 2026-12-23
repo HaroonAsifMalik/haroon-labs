@@ -68,6 +68,15 @@
     });
     return pdfjsP;
   }
+  // pdf.js fetches these only when a PDF needs them: cmaps for CJK and other
+  // CID-font text, standard fonts for non-embedded fonts, wasm for JPX/JBIG2 images.
+  function openPdf(pdf, buf) {
+    var base = new URL('vendor/pdfjs/', location.href).href;
+    return pdf.getDocument({
+      data: new Uint8Array(buf), cMapUrl: base + 'cmaps/', cMapPacked: true,
+      standardFontDataUrl: base + 'standard_fonts/', wasmUrl: base + 'wasm/', iccUrl: base + 'iccs/'
+    });
+  }
 
   // ---------- adding books ----------
   function addFiles(files) {
@@ -106,7 +115,7 @@
   function pdfMeta(buf) {
     var task;
     return pdfjs().then(function (pdf) {
-      task = pdf.getDocument({ data: new Uint8Array(buf.slice(0)) });
+      task = openPdf(pdf, buf.slice(0));
       return task.promise;
     }).then(function (doc) {
       return Promise.all([doc.getMetadata().catch(function () { return {}; }), doc.getPage(1)]).then(function (r) {
@@ -292,7 +301,8 @@
       return doc.getPage(n).then(function (page) {
         if (task) task.cancel();
         var vp = page.getViewport({ scale: 1 }), box = el.getBoundingClientRect();
-        var fit = Math.min((box.width - 16) / vp.width, (box.height - 16) / vp.height) * (settings.font / 18);
+        // Fit the page width (capped so it stays readable on wide screens); tall pages scroll.
+        var fit = (Math.min(box.width - 16, 900) / vp.width) * (settings.font / 18);
         var dpr = window.devicePixelRatio || 1, v = page.getViewport({ scale: fit * dpr });
         c.width = v.width; c.height = v.height;
         c.style.width = (v.width / dpr) + 'px'; c.style.height = (v.height / dpr) + 'px';
@@ -312,7 +322,7 @@
     addEventListener('resize', onResize);
     r.destroy = function () { removeEventListener('resize', onResize); if (load) load.destroy(); };
     return pdfjs().then(function (pdf) {
-      load = pdf.getDocument({ data: new Uint8Array(buf) });
+      load = openPdf(pdf, buf);
       return load.promise;
     }).then(function (d) {
       if (reader !== r) return;
