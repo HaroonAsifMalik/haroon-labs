@@ -38,7 +38,7 @@ export async function tick(db, fetchFn = fetch, now = Date.now()) {
   await db.prepare("INSERT INTO meta (k,v) VALUES ('lasttick',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(String(now)).run();
   const { results } = await db.prepare('SELECT id, endpoint FROM reminders WHERE sent=0 AND fire_at<=? ORDER BY fire_at LIMIT 40').bind(now).all();
   const vapid = results.length ? await getVapid(db) : null;
-  let sent = 0, gone = 0;
+  let sent = 0, gone = 0; const statuses = [];
   const done = new Set();
   for (const r of results) {
     await db.prepare('UPDATE reminders SET sent=? WHERE endpoint=? AND id=?').bind(now, r.endpoint, r.id).run();
@@ -47,6 +47,7 @@ export async function tick(db, fetchFn = fetch, now = Date.now()) {
     done.add(r.endpoint);
     let st = 0;
     try { st = await sendPush(vapid, r.endpoint, fetchFn); } catch (e) { st = 0; }
+    statuses.push(st);
     if (st === 404 || st === 410) {
       await db.prepare('DELETE FROM push_subs WHERE endpoint=?').bind(r.endpoint).run();
       await db.prepare('DELETE FROM reminders WHERE endpoint=?').bind(r.endpoint).run();
@@ -54,7 +55,7 @@ export async function tick(db, fetchFn = fetch, now = Date.now()) {
     } else if (st >= 200 && st < 300) sent++;
   }
   await db.prepare('DELETE FROM reminders WHERE sent>0 AND sent<?').bind(now - 2 * 86400000).run();
-  return { due: results.length, sent, gone };
+  return { due: results.length, sent, gone, statuses };
 }
 
 // What the service worker should show for the endpoint: reminders sent in the last 10 minutes and not yet shown.
