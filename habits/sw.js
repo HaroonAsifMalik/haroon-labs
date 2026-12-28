@@ -1,5 +1,6 @@
+try { importScripts('/push-sw.js'); } catch (e) {}
 /* Offline support. Bump CACHE when you change app files so phones pick up the update. */
-var CACHE = 'habits-v1.1.0';
+var CACHE = 'habits-v1.1.0.1';
 var FILES = [
   './', 'index.html', 'css/styles.css', 'js/logic.js', 'js/app.js', 'labbar.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'

@@ -201,4 +201,5 @@
   }
   var sb = document.getElementById('lb-sync');
   if (sb) { sb.onclick = openSync; document.getElementById('lb-sync-st').textContent = statusLine(); }
+  if (cur && /^(qada|habits|envfetch)$/.test(cur.id)) { var al = document.createElement('script'); al.src = '/alerts.js'; document.body.appendChild(al); }
 })();

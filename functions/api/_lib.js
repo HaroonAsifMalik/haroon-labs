@@ -9,6 +9,8 @@ export function ensureSchema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS records (app TEXT NOT NULL, id TEXT NOT NULL, data TEXT, rev INTEGER NOT NULL, seq INTEGER NOT NULL, updated INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (app, id))'),
     db.prepare('CREATE INDEX IF NOT EXISTS records_seq ON records (app, seq)'),
     db.prepare('CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, app TEXT NOT NULL, created INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS reminders (id TEXT NOT NULL, endpoint TEXT NOT NULL, app TEXT NOT NULL, fire_at INTEGER NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT \'\', url TEXT NOT NULL DEFAULT \'\', sent INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (endpoint, id))'),
+    db.prepare('CREATE INDEX IF NOT EXISTS reminders_due ON reminders (sent, fire_at)'),
   ]).catch((e) => { ready = null; throw e; });
   return ready;
 }
